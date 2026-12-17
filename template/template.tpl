@@ -120,11 +120,6 @@ ___TEMPLATE_PARAMETERS___
     "groupStyle": "ZIPPY_CLOSED",
     "subParams": [
       {
-        "type": "LABEL",
-        "name": "serverIntro",
-        "displayName": "Off unless you run the Cloudflare Worker from the tracker's GitHub repository (server/ folder). When set, each purchase is also sent, with SHA-256 hashed customer data only, to your own Worker for Meta CAPI and GA4 Measurement Protocol. Check that your consent setup covers this."
-      },
-      {
         "type": "TEXT",
         "name": "serverUrl",
         "displayName": "Worker base URL",
@@ -138,7 +133,7 @@ ___TEMPLATE_PARAMETERS___
             ]
           }
         ],
-        "help": "For example https://track.yourdomain.com. Empty means off."
+        "help": "Empty means off. Only for the Cloudflare Worker in the tracker's GitHub repository (server/ folder). When set, each purchase is also sent, with SHA-256 hashed customer data only, to your own Worker for Meta CAPI and GA4 Measurement Protocol. Check that your consent setup covers this. Example: https://track.yourdomain.com"
       },
       {
         "type": "TEXT",
