@@ -1,0 +1,13 @@
+{
+  "name": "kajabi-gtm-ecommerce-tracker",
+  "version": "1.3.0",
+  "description": "GA4 ecommerce dataLayer events, Enhanced Conversions and Meta Advanced Matching data for Kajabi checkouts, for Google Tag Manager.",
+  "license": "MIT",
+  "author": "Iyke Abel",
+  "private": true,
+  "scripts": {
+    "test": "node test/tracker.test.js && node test/template.test.js"
+  },
+  "devDependencies": { "jsdom": "24.1.3" },
+  "keywords": ["kajabi", "google-tag-manager", "gtm", "ga4", "enhanced-conversions", "datalayer", "ecommerce-tracking"]
+}

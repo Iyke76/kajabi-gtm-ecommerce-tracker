@@ -19,6 +19,8 @@ This tracker listens to the same API calls Kajabi's checkout makes, so the data 
 | `kajabi-ecommerce-tracker.gtm.html` | GTM Custom HTML paste-ready version, with the `<script>` wrapper and config block. |
 | `kajabi-ecommerce-tracker.js` | Raw JavaScript for self-hosting. Set `window.KJB_ECOM_CONFIG` before it loads to override the config. |
 | `kajabi-ecommerce-gtm-container.json` | GTM container import: tracker tag, GA4 ecommerce tag, health tag, triggers and variables. |
+| `template/template.tpl` | GTM Custom Template version (no Custom HTML). Loads the tracker from a pinned release commit on jsDelivr. |
+| `test/` | Tracker and template tests (`npm test`), run on every push by GitHub Actions. |
 | `server/` | Optional Cloudflare Worker for the server-side backup (Meta CAPI + GA4 Measurement Protocol). See `server/README.md`. |
 
 ## Events
@@ -81,6 +83,17 @@ This tracker listens to the same API calls Kajabi's checkout makes, so the data 
 3. Create a **GA4 Event** tag: event name `{{Event}}`, More Settings > Ecommerce > **Send Ecommerce data** on, source Data Layer.
 4. Preview, test, publish.
 
+**Option C: GTM Custom Template (no Custom HTML)**
+
+1. GTM > Templates > Tag Templates > **New** > three-dot menu > **Import**, choose `template/template.tpl`, then **Save**. (Once it is in the Community Template Gallery, add it from **Search Gallery** instead.)
+2. Tags > New > **Kajabi GA4 Ecommerce Tracker**, trigger **Initialization - All Pages**. Customer data is **Off** by default; choose Plain or Hashed only if you need Enhanced Conversions or Meta Advanced Matching.
+3. Add the Custom Event trigger and GA4 Event tag from Option B, steps 2 and 3.
+4. Preview, test, publish.
+
+The template sets `window.KJB_ECOM_CONFIG` from its fields and loads `kajabi-ecommerce-tracker.js` from jsDelivr, pinned to a release commit. Its only permissions are that one global, scripts from this repository on jsDelivr, and console logs in debug mode.
+
+**GTM must also run on checkout pages.** Kajabi's Page Scripts do not run on offer checkout pages, so add your GTM snippet under Settings > Payment settings > Checkout > **Checkout Tracking Code** (header and body). Kajabi does not run that code on one-click upsell pages.
+
 **Disconnect Kajabi's native GA4 integration** (Settings > Third Party Integrations), otherwise purchases count twice.
 
 ## Configuration
@@ -131,8 +144,17 @@ Returns version, config, offers seen, pending orders, health errors and the last
 - `value` is the amount due now. Subscription renewals, payment-plan installments and refunds are not tracked in the browser (use the server Worker's webhook mode for renewals).
 - `transaction_id` is Kajabi's checkout ID, not the order number shown in Kajabi's admin.
 - `purchase` usually fires on the page after checkout (Kajabi redirects too fast to send from the checkout page). If the buyer closes the tab before any page loads, it fires on their next visit within `pendingTtlMin`, or via the server backup.
-- Needs a Custom HTML tag. Containers with a tag allowlist that blocks Custom HTML cannot use it.
+- Options A and B need a Custom HTML tag. Containers with a tag allowlist that blocks Custom HTML can use the template (Option C).
 - Consent is not handled inside the script. Use GTM consent settings on the tags that send data.
+
+## Tests
+
+```bash
+npm install
+npm test
+```
+
+`test/tracker.test.js` runs the tracker in jsdom against a fake Kajabi checkout API (invented data only). `test/template.test.js` runs the template's own GTM tests, checks its permissions and fields, and loads the tracker through the template code end to end.
 
 ## Version
 
